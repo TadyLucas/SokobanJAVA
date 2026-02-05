@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<level>
+    <title>Level 4</title>
+    <board>
+        <row>....WWWWW.....</row>
+        <row>....W...W.....</row>
+        <row>..WWW..BWW....</row>
+        <row>..W..B.B.W....</row>
+        <row>WWW.W..W.WWWWW</row>
+        <row>W.P..B...TTTTW</row>
+        <row>WWWWW...WWWWWW</row>
+        <row>....WWWWW.....</row>
+    </board>
+</level>

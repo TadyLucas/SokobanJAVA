@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<level>
+    <title>Level 2 - Tight Corners</title>
+    <board>
+        <row>WWWWWWWWW</row>
+        <row>W.......W</row>
+        <row>W..B.B..W</row>
+        <row>W..T.T..W</row>
+        <row>W...P...W</row>
+        <row>W.......W</row>
+        <row>WWWWWWWWW</row>
+    </board>
+</level>

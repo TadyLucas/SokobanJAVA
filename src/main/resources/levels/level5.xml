@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<level>
+    <title>Level 6 - Rectangular Puzzle</title>
+    <board>
+        <row>WWWWWW.WWWWW</row>
+        <row>WWT...WWW..W</row>
+        <row>WPTB...B...W</row>
+        <row>WW..WWWWBB.W</row>
+        <row>WWWW..B.B..W</row>
+        <row>....W.WW....</row>
+        <row>....W..WW...</row>
+        <row>....W.W.BWWW</row>
+        <row>....W...W.W.</row>
+        <row>....WW......</row>
+        <row>.....WWW....</row>
+        <row>.......WWWW.</row>
+    </board>
+</level>

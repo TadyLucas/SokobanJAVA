@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<level>
+    <title>Level 1 - The First Push</title>
+    <board>
+        <row>WWWWWWW</row>
+        <row>W.....W</row>
+        <row>W.B.T.W</row>
+        <row>W...P.W</row>
+        <row>W.....W</row>
+        <row>WWWWWWW</row>
+    </board>
+</level>

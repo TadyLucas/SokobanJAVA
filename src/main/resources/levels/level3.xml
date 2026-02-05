@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<level>
+    <title>Level 3 - Maze of Boxes</title>
+    <board>
+        <row>WWWWWWWWWWW</row>
+        <row>W....W....W</row>
+        <row>W.BB.W.TT.W</row>
+        <row>W.B..WWW..W</row>
+        <row>W..P......W</row>
+        <row>W..T......W</row>
+        <row>WWWWWWWWWWW</row>
+    </board>
+</level>
