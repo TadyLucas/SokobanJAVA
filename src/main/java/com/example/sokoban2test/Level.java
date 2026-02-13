@@ -8,7 +8,6 @@ import java.util.List;
  * Obsahuje herní plochu a pozici hráče.
  */
 public class Level {
-    private String title;
     private char[][] board;
     private char[][] originalBoard;
     private int playerRow;
@@ -20,9 +19,7 @@ public class Level {
      * @param title Název úrovně
      * @param board Herní plocha jako 2D pole znaků
      */
-    public Level(String title, char[][] board) {
-        this.title = title;
-
+    public Level(char[][] board) {
         // Vytvoříme hlubokou kopii herní plochy
         this.board = deepCopyBoard(board);
         this.originalBoard = deepCopyBoard(board);
@@ -75,9 +72,6 @@ public class Level {
     }
 
     // Gettery a settery
-    public String getTitle() {
-        return title;
-    }
 
     public char[][] getBoard() {
         return board;

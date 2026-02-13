@@ -13,22 +13,35 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * ImageManager — manages all game images and scales them according to a fixed tile size.
- * Only one mode: tiles are always square and exactly tileSize pixels.
+ * ImageManager — spravuje všechny obrázky hry a škáluje je podle pevně
+ * definované velikosti dlaždice (tileSize).
+ * Obrázky jsou vždy čtvercové o rozměru tileSize × tileSize.
  */
 public class ImageManager {
     private static ImageManager instance;
 
+    // Mapování klíče → originální obrázek (v původním rozlišení)
     private final Map<String, Image> originalImages = new HashMap<>();
+
+    // Mapování klíče → škálovaný obrázek (podle aktuálního tileSize)
     private final Map<String, Image> scaledImages = new HashMap<>();
 
-    private int tileSize = 80; // default tile size
+    // Výchozí velikost jedné dlaždice (v pixelech)
+    private int tileSize = 80;
 
+    /**
+     * Soukromý konstruktor (Singleton pattern).
+     * Načte originální obrázky a ihned je přepočítá na aktuální tileSize.
+     */
     private ImageManager() {
         loadOriginalImages();
         scaleAllImagesToTileSize();
     }
 
+    /**
+     * Vrátí jedinou instanci ImageManageru.
+     * Pokud ještě neexistuje, vytvoří ji.
+     */
     public static synchronized ImageManager getInstance() {
         if (instance == null) instance = new ImageManager();
         return instance;
@@ -36,6 +49,10 @@ public class ImageManager {
 
     /* -------------------- Loading originals -------------------- */
 
+    /**
+     * Načte všechny originální obrázky ze složky /assets
+     * a uloží je do mapy originalImages.
+     */
     private void loadOriginalImages() {
         System.out.println("Načítám originální obrázky...");
 
@@ -49,14 +66,23 @@ public class ImageManager {
             loadOriginalImage("playerS", "/assets/SpriteS.png");
             loadOriginalImage("target", "/assets/Target.png");
 
+            // Podlaha nemá obrázek (vykresluje se prázdné pole)
             originalImages.put("floor", null);
+
+            // Vytvoří speciální obrázek hráče na cíli
             createPlayerOnTargetImage();
         } catch (Exception e) {
             System.err.println("Chyba při načítání obrázků: " + e.getMessage());
-            createFallbackImages();
         }
     }
 
+    /**
+     * Načte jeden obrázek z resource cesty a uloží jej do mapy originalImages.
+     *
+     * @param key  klíč pod kterým bude obrázek uložen
+     * @param path cesta k obrázku ve složce resources
+     * @throws Exception pokud obrázek nelze najít nebo načíst
+     */
     private void loadOriginalImage(String key, String path) throws Exception {
         InputStream is = getClass().getResourceAsStream(path);
         if (is == null) throw new Exception("Obrázek nebyl nalezen: " + path);
@@ -68,44 +94,65 @@ public class ImageManager {
         System.out.println("✓ Načten originál: " + path + " (" + (int)image.getWidth() + "x" + (int)image.getHeight() + ")");
     }
 
+    /**
+     * Vytvoří speciální obrázek hráče stojícího na cíli.
+     * Použije originální obrázek hráče a dokreslí kolem něj zelený kruh.
+     */
     private void createPlayerOnTargetImage() {
         Image player = originalImages.get("player");
         if (player == null) return;
 
         Canvas canvas = new Canvas(player.getWidth(), player.getHeight());
         GraphicsContext gc = canvas.getGraphicsContext2D();
+
+        // Vyčistí plátno a vykreslí hráče
         gc.clearRect(0, 0, player.getWidth(), player.getHeight());
         gc.drawImage(player, 0, 0);
 
+        // Vykreslí zelený obrys kolem hráče
         gc.setStroke(Color.LIMEGREEN);
         gc.setLineWidth(3);
         gc.strokeOval(2, 2, player.getWidth() - 4, player.getHeight() - 4);
 
+        // Uloží nový obrázek do mapy
         originalImages.put("player_on_target", canvas.snapshot(null, null));
     }
 
     /* -------------------- Scaling -------------------- */
 
     /**
-     * Set the absolute tile size in pixels. All images are rescaled.
+     * Nastaví novou velikost dlaždice v pixelech.
+     * Po změně automaticky přepočítá všechny obrázky.
+     *
+     * @param size nová velikost dlaždice (musí být > 0)
      */
     public void setTileSize(int size) {
         if (size <= 0) return;
-        // optional clamp to reasonable min
-        this.tileSize = Math.max(1, size);
+
+        this.tileSize = size;
         scaleAllImagesToTileSize();
+
         System.out.println("ImageManager: tileSize set to " + this.tileSize + "px");
     }
 
+    /**
+     * Vrátí aktuální velikost dlaždice.
+     */
     public int getTileSize() {
         return tileSize;
     }
 
+    /**
+     * Přepočítá všechny originální obrázky na aktuální tileSize
+     * a uloží je do mapy scaledImages.
+     */
     private void scaleAllImagesToTileSize() {
         scaledImages.clear();
+
         for (Map.Entry<String, Image> entry : originalImages.entrySet()) {
             String key = entry.getKey();
             Image original = entry.getValue();
+
             if (original == null) {
                 scaledImages.put(key, null);
             } else {
@@ -114,8 +161,18 @@ public class ImageManager {
         }
     }
 
+    /**
+     * Manuálně škáluje obrázek na zadanou šířku a výšku.
+     * Používá jednoduchý nearest-neighbor přepočet pixelů.
+     *
+     * @param original původní obrázek
+     * @param width    cílová šířka
+     * @param height   cílová výška
+     * @return nový škálovaný obrázek
+     */
     private Image scaleImage(Image original, int width, int height) {
         WritableImage scaled = new WritableImage(Math.max(1, width), Math.max(1, height));
+
         PixelReader reader = original.getPixelReader();
         PixelWriter writer = scaled.getPixelWriter();
 
@@ -124,79 +181,42 @@ public class ImageManager {
 
         for (int y = 0; y < height; y++) {
             int srcY = Math.min((int)(y * scaleY), (int)original.getHeight() - 1);
+
             for (int x = 0; x < width; x++) {
                 int srcX = Math.min((int)(x * scaleX), (int)original.getWidth() - 1);
                 writer.setColor(x, y, reader.getColor(srcX, srcY));
             }
         }
+
         return scaled;
-    }
-
-    /* -------------------- Fallback -------------------- */
-
-    private void createFallbackImages() {
-        originalImages.put("wall", createColoredTile(Color.SADDLEBROWN, "W", false));
-        originalImages.put("box", createColoredTile(Color.ORANGE, "B", true));
-        originalImages.put("box_on_target", createColoredTile(Color.GREEN, "X", true));
-        originalImages.put("player", createColoredTile(Color.BLUE, "P", true));
-        originalImages.put("player_on_target", createColoredTile(Color.DARKBLUE, "Q", true));
-        originalImages.put("target", createTargetTile());
-        originalImages.put("floor", null);
-        // after fallback, ensure scaled images exist
-        scaleAllImagesToTileSize();
-    }
-
-    private Image createColoredTile(Color color, String text, boolean rounded) {
-        Canvas canvas = new Canvas(tileSize, tileSize);
-        GraphicsContext gc = canvas.getGraphicsContext2D();
-
-        gc.clearRect(0, 0, tileSize, tileSize);
-
-        if (rounded) {
-            gc.setFill(color);
-            gc.fillRoundRect(5, 5, tileSize - 10, tileSize - 10, 10, 10);
-            gc.setStroke(Color.BLACK);
-            gc.setLineWidth(2);
-            gc.strokeRoundRect(5, 5, tileSize - 10, tileSize - 10, 10, 10);
-        } else {
-            gc.setFill(color);
-            gc.fillRect(0, 0, tileSize, tileSize);
-            gc.setStroke(Color.BLACK);
-            gc.setLineWidth(2);
-            gc.strokeRect(1, 1, tileSize - 2, tileSize - 2);
-        }
-
-        if (!text.isEmpty()) {
-            gc.setFill(Color.WHITE);
-            gc.setFont(javafx.scene.text.Font.font(Math.max(8, tileSize / 3)));
-            gc.fillText(text, tileSize/4.0, tileSize/2.0);
-        }
-
-        return canvas.snapshot(null, null);
-    }
-
-    private Image createTargetTile() {
-        Canvas canvas = new Canvas(tileSize, tileSize);
-        GraphicsContext gc = canvas.getGraphicsContext2D();
-        gc.clearRect(0, 0, tileSize, tileSize);
-
-        gc.setStroke(Color.LIMEGREEN);
-        gc.setLineWidth(3);
-        gc.strokeOval(10, 10, tileSize - 20, tileSize - 20);
-        gc.setLineWidth(2);
-        gc.strokeOval(15, 15, tileSize - 30, tileSize - 30);
-        gc.strokeLine(tileSize / 2.0, 15, tileSize / 2.0, tileSize - 15);
-        gc.strokeLine(15, tileSize / 2.0, tileSize - 15, tileSize / 2.0);
-
-        return canvas.snapshot(null, null);
     }
 
     /* -------------------- Accessors -------------------- */
 
+    /**
+     * Vrátí škálovaný obrázek podle klíče.
+     *
+     * @param key název obrázku
+     * @return škálovaný Image nebo null
+     */
     public Image getImage(String key) {
         return scaledImages.get(key);
     }
 
+    /**
+     * Vrátí obrázek podle typu dlaždice v herní mapě.
+     *
+     * W = wall
+     * B = box
+     * X = box on target
+     * P = player
+     * Q = player on target
+     * T = target
+     * . = floor
+     *
+     * @param tileType znak reprezentující typ pole
+     * @return odpovídající obrázek nebo null
+     */
     public Image getImageForTile(char tileType) {
         switch (tileType) {
             case 'W': return getImage("wall");
@@ -205,7 +225,7 @@ public class ImageManager {
             case 'P': return getImage("player");
             case 'Q': return getImage("player_on_target");
             case 'T': return getImage("target");
-            case '.': return null; // floor
+            case '.': return null; // podlaha
             default: return null;
         }
     }

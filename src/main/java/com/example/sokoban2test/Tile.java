@@ -93,13 +93,4 @@ public class Tile extends StackPane {
             }
         }
     }
-
-
-    /**
-     * Získá typ pole.
-     */
-    public char getTileType() {
-        return tileType;
-    }
-
 }

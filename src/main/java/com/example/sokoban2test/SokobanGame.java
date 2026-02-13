@@ -34,6 +34,7 @@ public class SokobanGame extends Application {
         launch(args);
     }
 
+    // Init funkce
     @Override
     public void start(Stage primaryStage) {
         this.primaryStage = primaryStage;
@@ -41,8 +42,7 @@ public class SokobanGame extends Application {
         try {
             loadLevels();
             initUI();
-            // DON'T call loadLevel() before showing — OR schedule the initial scaling after show
-            loadLevel(currentLevelIndex);
+            loadLevel(currentLevelIndex);// Nepoužívat před loadLevels
 
             primaryStage.setTitle("Sokoban Game");
             primaryStage.setWidth(DEFAULT_WIDTH);
@@ -51,13 +51,13 @@ public class SokobanGame extends Application {
 
             primaryStage.show();
 
-            // initial scale + requestFocus after first layout pass
+            // upravení velikosti tilů podle velikosti okna
             javafx.application.Platform.runLater(() -> {
                 scaleGameBoard();
                 if (gameBoard != null) gameBoard.requestFocus();
             });
 
-            // Add listener to auto-scale game board on window resize
+            // Upravení icon když zmenčíme nebo zvětšíme okno
             primaryStage.widthProperty().addListener((obs, oldVal, newVal) -> scaleGameBoard());
             primaryStage.heightProperty().addListener((obs, oldVal, newVal) -> scaleGameBoard());
 
@@ -66,18 +66,18 @@ public class SokobanGame extends Application {
             e.printStackTrace();
         }
     }
-
     private void loadLevels() throws Exception {
         levels = new ArrayList<>();
 
         String[] levelFiles = {
-                "/levels/level1.xml",
-                "/levels/level2.xml",
-                "/levels/level3.xml",
-                "/levels/level4.xml",
-        };
+                "level1.xml",
+                "level2.xml",
+                "level3.xml",
+                "level4.xml",
+        };// Přidání nazvu souboru s levelem
 
         for (String path : levelFiles) {
+            path = "/levels/" + path;
             try (InputStream is = getClass().getResourceAsStream(path)) {
                 if (is == null) {
                     System.err.println("❌ Nenalezen soubor: " + path);
@@ -112,6 +112,7 @@ public class SokobanGame extends Application {
         primaryStage.setScene(scene);
     }
 
+    // Načtení levelů pro gameboard
     private void loadLevel(int index) {
         if (index < 0 || index >= levels.size()) return;
 
@@ -128,7 +129,7 @@ public class SokobanGame extends Application {
         gameBoard.requestFocus();
         topBar.updateLevelLabel();
     }
-
+    // Scaling pro gameboard a tiles
     private void scaleGameBoard() {
         if (gameBoard == null) return;
 
@@ -151,7 +152,7 @@ public class SokobanGame extends Application {
 
         scaleGameBoard();
     }
-
+    // Akce pro tlačítka
     public void resetLevel() {
         if (currentLevelIndex >= 0 && currentLevelIndex < levels.size()) {
             Level currentLevel = levels.get(currentLevelIndex);
@@ -174,7 +175,7 @@ public class SokobanGame extends Application {
         if (currentLevelIndex < levels.size() - 1) loadLevel(currentLevelIndex + 1);
         else showInfo("Gratulace!", "Dokončili jste všechny úrovně!");
     }
-
+    // Dokončení levelu
     public void levelComplete() {
         showInfo("Výborně!", "Úroveň " + (currentLevelIndex + 1) + " dokončena!");
         new Thread(() -> {
@@ -188,7 +189,7 @@ public class SokobanGame extends Application {
             }
         }).start();
     }
-
+    // Ukazani vyskakovacích oken
     private void showInfo(String title, String message) {
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
         alert.setTitle(title);
@@ -196,7 +197,6 @@ public class SokobanGame extends Application {
         alert.setContentText(message);
         alert.showAndWait();
     }
-
     private void showError(String title, String message) {
         Alert alert = new Alert(Alert.AlertType.ERROR);
         alert.setTitle(title);
@@ -204,11 +204,11 @@ public class SokobanGame extends Application {
         alert.setContentText(message);
         alert.showAndWait();
     }
-
+    // Aktualni level
     public int getCurrentLevelIndex() {
         return currentLevelIndex;
     }
-
+    // Celkový počet levelu
     public int getTotalLevels() {
         return levels.size();
     }
